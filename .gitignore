@@ -1,0 +1,30 @@
+# ===== 依赖与构建产物 =====
+node_modules/
+target/
+dist/
+out/
+*.class
+*.log
+*.iml
+
+# ===== IDE 与系统文件 =====
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+Thumbs.db
+
+# ===== 构建工具 =====
+.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+
+# ===== 敏感配置（本地专用，不提交）=====
+application-local.yml
+*.local.yml
+
+# ===== 数据库 =====
+*.sql.bak
