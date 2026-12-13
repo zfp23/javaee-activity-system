@@ -28,3 +28,6 @@ application-local.yml
 
 # ===== 数据库 =====
 *.sql.bak
+
+# ===== 工作记忆（本地，不提交）=====
+.workbuddy/
