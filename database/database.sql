@@ -109,17 +109,16 @@ CREATE TABLE `checkin` (
 
 -- =============================================================
 -- 测试数据
--- 密码均为 BCrypt 加密后的哈希值
+-- 密码均为 BCrypt 加密后的哈希值（由 BCryptPasswordEncoder 真实生成）
 --   管理员账号：admin / admin123   （role=1）
 --   普通账号：  zhangsan / 123456  （role=0）
 --   普通账号：  lisi / 123456      （role=0）
--- 说明：以下哈希为 BCrypt("123456") 与 BCrypt("admin123") 的示例值
 -- =============================================================
 
 INSERT INTO `user` (`username`, `password`, `nickname`, `role`, `phone`, `email`) VALUES
-('admin',    '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVEFDa', '系统管理员', 1, '13800000000', 'admin@pxxy.edu.cn'),
-('zhangsan', '$2a$10$e0MYzXyjpJS7Pd0RVvHwHeFx8BGB8DZ2gG6jZk4F7h9h0m5oG9YvS', '张三',      0, '13800000001', 'zhangsan@student.pxxy.edu.cn'),
-('lisi',     '$2a$10$e0MYzXyjpJS7Pd0RVvHwHeFx8BGB8DZ2gG6jZk4F7h9h0m5oG9YvS', '李四',      0, '13800000002', 'lisi@student.pxxy.edu.cn');
+('admin',    '$2a$10$9krdWBic6VBL6ad/ZG63gOzI27H9M7T0ipAkvOYsvo4RF2wweQi1q', '系统管理员', 1, '13800000000', 'admin@pxxy.edu.cn'),
+('zhangsan', '$2a$10$hzNRcXjnnZjakunlDnamhOcotJxrb5rGjdYVTJ45XYHUoCvTVg5s.', '张三',      0, '13800000001', 'zhangsan@student.pxxy.edu.cn'),
+('lisi',     '$2a$10$hzNRcXjnnZjakunlDnamhOcotJxrb5rGjdYVTJ45XYHUoCvTVg5s.', '李四',      0, '13800000002', 'lisi@student.pxxy.edu.cn');
 
 INSERT INTO `category` (`name`, `description`, `sort`) VALUES
 ('学术讲座', '各类学术报告、专题讲座', 1),
