@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.pxxy.activity.mapper.LocationMapper">
+
+    <resultMap id="LocationResultMap" type="com.pxxy.activity.entity.Location">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="building" column="building"/>
+        <result property="capacity" column="capacity"/>
+        <result property="description" column="description"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <!-- 动态 SQL：按名称/楼栋模糊搜索 -->
+    <select id="list" resultMap="LocationResultMap">
+        SELECT id, name, building, capacity, description, create_time
+        FROM `location`
+        <where>
+            <if test="name != null and name != ''">
+                AND (name LIKE CONCAT('%', #{name}, '%')
+                     OR building LIKE CONCAT('%', #{name}, '%'))
+            </if>
+        </where>
+        ORDER BY id ASC
+    </select>
+
+    <select id="listAll" resultMap="LocationResultMap">
+        SELECT id, name, building, capacity, description, create_time
+        FROM `location`
+        ORDER BY id ASC
+    </select>
+
+    <select id="findById" resultMap="LocationResultMap">
+        SELECT id, name, building, capacity, description, create_time
+        FROM `location`
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.pxxy.activity.entity.Location" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `location` (name, building, capacity, description)
+        VALUES (#{name}, #{building}, #{capacity}, #{description})
+    </insert>
+
+    <update id="update" parameterType="com.pxxy.activity.entity.Location">
+        UPDATE `location`
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="building != null">building = #{building},</if>
+            <if test="capacity != null">capacity = #{capacity},</if>
+            <if test="description != null">description = #{description},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `location` WHERE id = #{id}
+    </delete>
+
+    <select id="countByName" resultType="int">
+        SELECT COUNT(*) FROM `location` WHERE name = #{name}
+    </select>
+
+</mapper>

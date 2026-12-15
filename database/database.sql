@@ -43,7 +43,22 @@ CREATE TABLE `category` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '活动分类表';
 
 -- -------------------------------------------------------------
--- 3. 活动表 activity
+-- 3. 地点表 location
+-- -------------------------------------------------------------
+DROP TABLE IF EXISTS `location`;
+CREATE TABLE `location` (
+    `id`          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '地点ID',
+    `name`        VARCHAR(100) NOT NULL COMMENT '地点名称',
+    `building`    VARCHAR(100) DEFAULT NULL COMMENT '所在楼栋',
+    `capacity`    INT          DEFAULT NULL COMMENT '可容纳人数',
+    `description` VARCHAR(200) DEFAULT NULL COMMENT '地点描述',
+    `create_time` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_name` (`name`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '活动地点表';
+
+-- -------------------------------------------------------------
+-- 4. 活动表 activity
 -- -------------------------------------------------------------
 DROP TABLE IF EXISTS `activity`;
 CREATE TABLE `activity` (
@@ -71,7 +86,7 @@ CREATE TABLE `activity` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '活动表';
 
 -- -------------------------------------------------------------
--- 4. 报名表 signup
+-- 5. 报名表 signup
 -- -------------------------------------------------------------
 DROP TABLE IF EXISTS `signup`;
 CREATE TABLE `signup` (
@@ -89,7 +104,7 @@ CREATE TABLE `signup` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '报名表';
 
 -- -------------------------------------------------------------
--- 5. 签到表 checkin
+-- 6. 签到表 checkin
 -- -------------------------------------------------------------
 DROP TABLE IF EXISTS `checkin`;
 CREATE TABLE `checkin` (
@@ -125,6 +140,13 @@ INSERT INTO `category` (`name`, `description`, `sort`) VALUES
 ('文体活动', '文艺演出、体育赛事', 2),
 ('社团活动', '学生社团组织的活动', 3),
 ('志愿公益', '志愿服务、公益活动', 4);
+
+INSERT INTO `location` (`name`, `building`, `capacity`, `description`) VALUES
+('博学楼A101', '博学楼', 200, '标准多媒体教室'),
+('大学生活动中心', '活动中心', 500, '大型活动场地'),
+('图书馆报告厅', '图书馆', 300, '学术报告专用'),
+('校园东区绿化带', '东区', 100, '户外活动场地'),
+('体育馆', '体育中心', 1000, '大型文体活动场地');
 
 INSERT INTO `activity` (`title`, `category_id`, `location`, `start_time`, `end_time`, `signup_deadline`, `capacity`, `signup_count`, `signup_code`, `status`, `description`, `create_user`) VALUES
 ('人工智能前沿技术讲座', 1, '博学楼A101', '2026-12-20 14:00:00', '2026-12-20 16:00:00', '2026-12-19 23:59:59', 200, 2, '888888', 1, '邀请知名教授分享AI前沿技术。', 1),
