@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.pxxy.activity.mapper.ActivityMapper">
+
+    <!-- 活动视图结果映射（多表关联：活动 + 分类 + 用户） -->
+    <resultMap id="ActivityVOResultMap" type="com.pxxy.activity.vo.ActivityVO">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="cover" column="cover"/>
+        <result property="location" column="location"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="signupDeadline" column="signup_deadline"/>
+        <result property="capacity" column="capacity"/>
+        <result property="signupCount" column="signup_count"/>
+        <result property="signupCode" column="signup_code"/>
+        <result property="status" column="status"/>
+        <result property="description" column="description"/>
+        <result property="createUser" column="create_user"/>
+        <result property="creatorName" column="creator_name"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <!-- 活动实体结果映射 -->
+    <resultMap id="ActivityResultMap" type="com.pxxy.activity.entity.Activity">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="cover" column="cover"/>
+        <result property="location" column="location"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="signupDeadline" column="signup_deadline"/>
+        <result property="capacity" column="capacity"/>
+        <result property="signupCount" column="signup_count"/>
+        <result property="signupCode" column="signup_code"/>
+        <result property="status" column="status"/>
+        <result property="description" column="description"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <!-- 分页查询：多表 JOIN + 动态 SQL 搜索 -->
+    <select id="list" resultMap="ActivityVOResultMap">
+        SELECT a.id, a.title, a.category_id, a.cover, a.location,
+               a.start_time, a.end_time, a.signup_deadline, a.capacity,
+               a.signup_count, a.signup_code, a.status, a.description,
+               a.create_user, a.create_time, a.update_time,
+               c.name AS category_name,
+               u.nickname AS creator_name
+        FROM `activity` a
+        LEFT JOIN `category` c ON a.category_id = c.id
+        LEFT JOIN `user` u ON a.create_user = u.id
+        <where>
+            <if test="query.keyword != null and query.keyword != ''">
+                AND a.title LIKE CONCAT('%', #{query.keyword}, '%')
+            </if>
+            <if test="query.categoryId != null">
+                AND a.category_id = #{query.categoryId}
+            </if>
+            <if test="query.status != null">
+                AND a.status = #{query.status}
+            </if>
+        </where>
+        ORDER BY a.create_time DESC
+    </select>
+
+    <!-- 详情：多表 JOIN -->
+    <select id="findDetailById" resultMap="ActivityVOResultMap">
+        SELECT a.id, a.title, a.category_id, a.cover, a.location,
+               a.start_time, a.end_time, a.signup_deadline, a.capacity,
+               a.signup_count, a.signup_code, a.status, a.description,
+               a.create_user, a.create_time, a.update_time,
+               c.name AS category_name,
+               u.nickname AS creator_name
+        FROM `activity` a
+        LEFT JOIN `category` c ON a.category_id = c.id
+        LEFT JOIN `user` u ON a.create_user = u.id
+        WHERE a.id = #{id}
+    </select>
+
+    <select id="findById" resultMap="ActivityResultMap">
+        SELECT id, title, category_id, cover, location, start_time, end_time,
+               signup_deadline, capacity, signup_count, signup_code, status,
+               description, create_user, create_time, update_time
+        FROM `activity`
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.pxxy.activity.entity.Activity" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `activity` (title, category_id, cover, location, start_time, end_time,
+                                signup_deadline, capacity, signup_count, signup_code, status,
+                                description, create_user)
+        VALUES (#{title}, #{categoryId}, #{cover}, #{location}, #{startTime}, #{endTime},
+                #{signupDeadline}, #{capacity}, 0, #{signupCode}, #{status}, #{description},
+                #{createUser})
+    </insert>
+
+    <update id="update" parameterType="com.pxxy.activity.entity.Activity">
+        UPDATE `activity`
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="cover != null">cover = #{cover},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="signupDeadline != null">signup_deadline = #{signupDeadline},</if>
+            <if test="capacity != null">capacity = #{capacity},</if>
+            <if test="signupCode != null">signup_code = #{signupCode},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="description != null">description = #{description},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM `activity` WHERE id = #{id}
+    </delete>
+
+    <update id="incrementSignupCount">
+        UPDATE `activity`
+        SET signup_count = signup_count + 1
+        WHERE id = #{id}
+    </update>
+
+</mapper>
