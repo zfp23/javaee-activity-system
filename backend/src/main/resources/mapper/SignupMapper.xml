@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.pxxy.activity.mapper.SignupMapper">
+
+    <resultMap id="SignupVOResultMap" type="com.pxxy.activity.vo.SignupVO">
+        <id property="id" column="id"/>
+        <result property="activityId" column="activity_id"/>
+        <result property="activityTitle" column="activity_title"/>
+        <result property="activityLocation" column="activity_location"/>
+        <result property="activityStartTime" column="activity_start_time"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="userId" column="user_id"/>
+        <result property="nickname" column="nickname"/>
+        <result property="username" column="username"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <resultMap id="SignupResultMap" type="com.pxxy.activity.entity.Signup">
+        <id property="id" column="id"/>
+        <result property="activityId" column="activity_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <!-- 公共查询片段 -->
+    <sql id="SignupVOColumns">
+        s.id, s.activity_id, s.user_id, s.status, s.remark, s.create_time,
+        a.title AS activity_title,
+        a.location AS activity_location,
+        a.start_time AS activity_start_time,
+        c.name AS category_name,
+        u.nickname AS nickname,
+        u.username AS username
+    </sql>
+
+    <sql id="SignupVOJoins">
+        LEFT JOIN `activity` a ON s.activity_id = a.id
+        LEFT JOIN `category` c ON a.category_id = c.id
+        LEFT JOIN `user` u ON s.user_id = u.id
+    </sql>
+
+    <!-- 管理员分页查询：动态条件 -->
+    <select id="list" resultMap="SignupVOResultMap">
+        SELECT <include refid="SignupVOColumns"/>
+        FROM `signup` s
+        <include refid="SignupVOJoins"/>
+        <where>
+            <if test="activityId != null">
+                AND s.activity_id = #{activityId}
+            </if>
+            <if test="userId != null">
+                AND s.user_id = #{userId}
+            </if>
+            <if test="status != null">
+                AND s.status = #{status}
+            </if>
+        </where>
+        ORDER BY s.create_time DESC
+    </select>
+
+    <!-- 我的报名 -->
+    <select id="listByUserId" resultMap="SignupVOResultMap">
+        SELECT <include refid="SignupVOColumns"/>
+        FROM `signup` s
+        <include refid="SignupVOJoins"/>
+        WHERE s.user_id = #{userId}
+        ORDER BY s.create_time DESC
+    </select>
+
+    <!-- 某活动所有报名 -->
+    <select id="listByActivityId" resultMap="SignupVOResultMap">
+        SELECT <include refid="SignupVOColumns"/>
+        FROM `signup` s
+        <include refid="SignupVOJoins"/>
+        WHERE s.activity_id = #{activityId}
+        ORDER BY s.create_time DESC
+    </select>
+
+    <select id="findById" resultMap="SignupResultMap">
+        SELECT id, activity_id, user_id, status, remark, create_time
+        FROM `signup`
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByActivityAndUser" resultMap="SignupResultMap">
+        SELECT id, activity_id, user_id, status, remark, create_time
+        FROM `signup`
+        WHERE activity_id = #{activityId} AND user_id = #{userId}
+    </select>
+
+    <insert id="insert" parameterType="com.pxxy.activity.entity.Signup" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `signup` (activity_id, user_id, status, remark)
+        VALUES (#{activityId}, #{userId}, #{status}, #{remark})
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE `signup` SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <select id="countPassedByActivityId" resultType="int">
+        SELECT COUNT(*) FROM `signup` WHERE activity_id = #{activityId} AND status = 1
+    </select>
+
+</mapper>

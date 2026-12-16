@@ -129,4 +129,10 @@
         WHERE id = #{id}
     </update>
 
+    <update id="decrementSignupCount">
+        UPDATE `activity`
+        SET signup_count = GREATEST(signup_count - 1, 0)
+        WHERE id = #{id}
+    </update>
+
 </mapper>

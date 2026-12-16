@@ -36,4 +36,7 @@ public interface ActivityMapper {
 
     /** 更新已报名人数（报名成功 +1） */
     int incrementSignupCount(@Param("id") Long id);
+
+    /** 更新已报名人数（取消/拒绝 -1） */
+    int decrementSignupCount(@Param("id") Long id);
 }

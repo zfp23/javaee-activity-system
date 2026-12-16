@@ -24,6 +24,7 @@ public enum ResultCode {
     USERNAME_OR_PASSWORD_ERROR(1002, "用户名或密码错误"),
     ACCOUNT_DISABLED(1003, "账号已被禁用"),
     ACTIVITY_NOT_FOUND(2001, "活动不存在"),
+    ACTIVITY_NOT_ONLINE(2006, "活动未上架，无法报名"),
     ACTIVITY_FULL(2002, "活动报名人数已满"),
     SIGNUP_EXISTS(2003, "您已报名该活动，请勿重复报名"),
     SIGNUP_CLOSED(2004, "活动报名已截止"),
