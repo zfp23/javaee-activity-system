@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.pxxy.activity.mapper.CheckinMapper">
+
+    <resultMap id="CheckinVOResultMap" type="com.pxxy.activity.vo.CheckinVO">
+        <id property="id" column="id"/>
+        <result property="activityId" column="activity_id"/>
+        <result property="activityTitle" column="activity_title"/>
+        <result property="activityLocation" column="activity_location"/>
+        <result property="userId" column="user_id"/>
+        <result property="nickname" column="nickname"/>
+        <result property="username" column="username"/>
+        <result property="code" column="code"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <resultMap id="CheckinResultMap" type="com.pxxy.activity.entity.Checkin">
+        <id property="id" column="id"/>
+        <result property="signupId" column="signup_id"/>
+        <result property="activityId" column="activity_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="code" column="code"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <!-- 公共查询片段 -->
+    <sql id="CheckinVOColumns">
+        ck.id, ck.activity_id, ck.user_id, ck.code, ck.create_time,
+        a.title AS activity_title,
+        a.location AS activity_location,
+        u.nickname AS nickname,
+        u.username AS username
+    </sql>
+
+    <!-- 某活动签到记录 -->
+    <select id="listByActivityId" resultMap="CheckinVOResultMap">
+        SELECT <include refid="CheckinVOColumns"/>
+        FROM `checkin` ck
+        LEFT JOIN `activity` a ON ck.activity_id = a.id
+        LEFT JOIN `user` u ON ck.user_id = u.id
+        WHERE ck.activity_id = #{activityId}
+        ORDER BY ck.create_time DESC
+    </select>
+
+    <!-- 某用户签到记录 -->
+    <select id="listByUserId" resultMap="CheckinVOResultMap">
+        SELECT <include refid="CheckinVOColumns"/>
+        FROM `checkin` ck
+        LEFT JOIN `activity` a ON ck.activity_id = a.id
+        LEFT JOIN `user` u ON ck.user_id = u.id
+        WHERE ck.user_id = #{userId}
+        ORDER BY ck.create_time DESC
+    </select>
+
+    <select id="findBySignupId" resultMap="CheckinResultMap">
+        SELECT id, signup_id, activity_id, user_id, code, create_time
+        FROM `checkin`
+        WHERE signup_id = #{signupId}
+    </select>
+
+    <insert id="insert" parameterType="com.pxxy.activity.entity.Checkin" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `checkin` (signup_id, activity_id, user_id, code)
+        VALUES (#{signupId}, #{activityId}, #{userId}, #{code})
+    </insert>
+
+    <select id="countByActivityId" resultType="int">
+        SELECT COUNT(*) FROM `checkin` WHERE activity_id = #{activityId}
+    </select>
+
+</mapper>

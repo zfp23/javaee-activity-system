@@ -42,4 +42,7 @@ public interface ActivityMapper {
 
     /** 更新活动封面海报 */
     int updateCover(@Param("id") Long id, @Param("cover") String cover);
+
+    /** 刷新签到码 */
+    int updateSignupCode(@Param("id") Long id, @Param("signupCode") String signupCode);
 }

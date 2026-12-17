@@ -139,4 +139,8 @@
         UPDATE `activity` SET cover = #{cover} WHERE id = #{id}
     </update>
 
+    <update id="updateSignupCode">
+        UPDATE `activity` SET signup_code = #{signupCode} WHERE id = #{id}
+    </update>
+
 </mapper>
