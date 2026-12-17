@@ -40,4 +40,8 @@
         WHERE username = #{username}
     </select>
 
+    <update id="updateAvatar">
+        UPDATE `user` SET avatar = #{avatar} WHERE id = #{id}
+    </update>
+
 </mapper>

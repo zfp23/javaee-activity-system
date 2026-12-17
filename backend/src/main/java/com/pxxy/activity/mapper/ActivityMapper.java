@@ -39,4 +39,7 @@ public interface ActivityMapper {
 
     /** 更新已报名人数（取消/拒绝 -1） */
     int decrementSignupCount(@Param("id") Long id);
+
+    /** 更新活动封面海报 */
+    int updateCover(@Param("id") Long id, @Param("cover") String cover);
 }

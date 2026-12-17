@@ -29,5 +29,9 @@ application-local.yml
 # ===== 数据库 =====
 *.sql.bak
 
+# ===== 上传文件（运行时生成，不提交）=====
+upload/
+backend/upload/
+
 # ===== 工作记忆（本地，不提交）=====
 .workbuddy/

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.pxxy.activity.mapper.AttachmentMapper">
+
+    <resultMap id="AttachmentResultMap" type="com.pxxy.activity.entity.Attachment">
+        <id property="id" column="id"/>
+        <result property="activityId" column="activity_id"/>
+        <result property="name" column="name"/>
+        <result property="url" column="url"/>
+        <result property="size" column="size"/>
+        <result property="uploadUser" column="upload_user"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="listByActivityId" resultMap="AttachmentResultMap">
+        SELECT id, activity_id, name, url, size, upload_user, create_time
+        FROM `attachment`
+        WHERE activity_id = #{activityId}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="findById" resultMap="AttachmentResultMap">
+        SELECT id, activity_id, name, url, size, upload_user, create_time
+        FROM `attachment`
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.pxxy.activity.entity.Attachment" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `attachment` (activity_id, name, url, size, upload_user)
+        VALUES (#{activityId}, #{name}, #{url}, #{size}, #{uploadUser})
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM `attachment` WHERE id = #{id}
+    </delete>
+
+</mapper>

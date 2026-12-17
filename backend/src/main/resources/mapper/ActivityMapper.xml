@@ -135,4 +135,8 @@
         WHERE id = #{id}
     </update>
 
+    <update id="updateCover">
+        UPDATE `activity` SET cover = #{cover} WHERE id = #{id}
+    </update>
+
 </mapper>

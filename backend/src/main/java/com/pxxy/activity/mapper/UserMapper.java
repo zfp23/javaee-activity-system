@@ -31,4 +31,9 @@ public interface UserMapper {
      * 检查用户名是否存在
      */
     int countByUsername(@Param("username") String username);
+
+    /**
+     * 更新用户头像
+     */
+    int updateAvatar(@Param("id") Long id, @Param("avatar") String avatar);
 }

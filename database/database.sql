@@ -122,6 +122,24 @@ CREATE TABLE `checkin` (
     CONSTRAINT `fk_checkin_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '签到表';
 
+-- -------------------------------------------------------------
+-- 7. 活动附件表 attachment
+-- -------------------------------------------------------------
+DROP TABLE IF EXISTS `attachment`;
+CREATE TABLE `attachment` (
+    `id`          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '附件ID',
+    `activity_id` BIGINT       NOT NULL COMMENT '所属活动ID',
+    `name`        VARCHAR(255) NOT NULL COMMENT '原始文件名',
+    `url`         VARCHAR(255) NOT NULL COMMENT '文件访问路径',
+    `size`        BIGINT       DEFAULT NULL COMMENT '文件大小（字节）',
+    `upload_user` BIGINT       NOT NULL COMMENT '上传人ID',
+    `create_time` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '上传时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_activity` (`activity_id`),
+    CONSTRAINT `fk_attachment_activity` FOREIGN KEY (`activity_id`) REFERENCES `activity` (`id`),
+    CONSTRAINT `fk_attachment_user` FOREIGN KEY (`upload_user`) REFERENCES `user` (`id`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '活动附件表';
+
 -- =============================================================
 -- 测试数据
 -- 密码均为 BCrypt 加密后的哈希值（由 BCryptPasswordEncoder 真实生成）
