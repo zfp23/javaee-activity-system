@@ -1,8 +1,14 @@
 <template>
   <el-container class="layout">
     <el-aside width="220px" class="aside">
-      <div class="logo">校园活动系统</div>
-      <el-menu :default-active="activeMenu" router background-color="#304156" text-color="#bfcbd9" active-text-color="#409EFF">
+      <div class="logo">
+        <img src="/assets/badge.png" alt="校徽" class="logo-img" />
+        <div class="logo-text">
+          <span class="logo-school">萍乡学院</span>
+          <span class="logo-sys">活动报名系统</span>
+        </div>
+      </div>
+      <el-menu :default-active="activeMenu" router background-color="#8f1616" text-color="#f5d7d7" active-text-color="#ffffff">
         <el-menu-item index="/activity">
           <span>活动列表</span>
         </el-menu-item>
@@ -84,18 +90,49 @@ const handleCommand = async (command) => {
   height: 100%;
 }
 .aside {
-  background-color: #304156;
+  background-color: #8f1616;
 }
 .logo {
-  height: 60px;
-  line-height: 60px;
-  text-align: center;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.logo-img {
+  height: 44px;
+  width: auto;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+}
+.logo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.logo-school {
   color: #fff;
-  font-size: 18px;
-  font-weight: bold;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.logo-sys {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 13px;
+  letter-spacing: 1px;
 }
 .aside :deep(.el-menu) {
   border-right: none;
+}
+.aside :deep(.el-menu-item.is-active) {
+  background-color: #b91c1c;
+}
+.aside :deep(.el-menu-item:hover) {
+  background-color: #a31616;
 }
 .header {
   background: #fff;

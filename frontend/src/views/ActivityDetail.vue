@@ -1,6 +1,9 @@
 <template>
   <div v-loading="loading">
     <el-card v-if="activity">
+      <div v-if="activity.cover" class="detail-cover">
+        <img :src="activity.cover" alt="活动封面" class="cover-img" />
+      </div>
       <div class="detail-header">
         <h2>{{ activity.title }}</h2>
         <div class="tags">
@@ -144,6 +147,17 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.detail-cover {
+  margin-bottom: 20px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.cover-img {
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  display: block;
+}
 .detail-header {
   display: flex;
   align-items: center;

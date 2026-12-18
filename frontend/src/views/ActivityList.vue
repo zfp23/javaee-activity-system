@@ -25,13 +25,23 @@
         <el-col v-for="item in list" :key="item.id" :xs="24" :sm="12" :md="8" :lg="6">
           <el-card class="activity-card" shadow="hover" @click="goDetail(item.id)">
             <div class="cover-wrapper">
-              <img v-if="item.cover" :src="item.cover" class="cover" alt="封面" />
-              <div v-else class="cover-placeholder">暂无封面</div>
+              <img
+                v-if="item.cover"
+                :src="item.cover"
+                class="cover"
+                alt="活动封面"
+                loading="lazy"
+                @error="onCoverError(item)"
+              />
+              <div v-else class="cover-placeholder">
+                <el-icon :size="40"><Picture /></el-icon>
+                <span>暂无封面</span>
+              </div>
+              <div class="cover-category">{{ item.categoryName }}</div>
             </div>
             <div class="card-body">
               <div class="activity-title">{{ item.title }}</div>
               <div class="meta">
-                <el-tag size="small" type="info">{{ item.categoryName }}</el-tag>
                 <el-tag size="small" :type="item.status === 1 ? 'success' : 'danger'">
                   {{ item.status === 1 ? '报名中' : '已下架' }}
                 </el-tag>
@@ -63,6 +73,7 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { Picture } from '@element-plus/icons-vue'
 import { listActivity } from '../api/activity'
 import { allCategory } from '../api/category'
 
@@ -116,6 +127,11 @@ const formatTime = (time) => {
   return time.replace('T', ' ').substring(0, 16)
 }
 
+// 封面加载失败时兜底，避免显示裂图
+const onCoverError = (item) => {
+  item.cover = ''
+}
+
 onMounted(() => {
   fetchList()
   fetchCategories()
@@ -129,9 +145,14 @@ onMounted(() => {
 .activity-card {
   margin-bottom: 16px;
   cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.activity-card:hover {
+  transform: translateY(-4px);
 }
 .cover-wrapper {
-  height: 140px;
+  position: relative;
+  height: 150px;
   overflow: hidden;
   border-radius: 6px;
   background: #f0f2f5;
@@ -140,15 +161,35 @@ onMounted(() => {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+.activity-card:hover .cover {
+  transform: scale(1.06);
 }
 .cover-placeholder {
   width: 100%;
   height: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #909399;
-  font-size: 14px;
+  gap: 6px;
+  color: #c0c4cc;
+  font-size: 13px;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e9edf3 100%);
+}
+.cover-category {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  padding: 3px 10px;
+  font-size: 12px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  border-radius: 12px;
+  letter-spacing: 1px;
 }
 .card-body {
   margin-top: 12px;
