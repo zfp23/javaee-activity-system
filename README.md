@@ -44,7 +44,18 @@ npm install
 npm run dev
 ```
 
-## 五、数据库
+## 五、功能清单
+
+| 模块 | 普通用户（role=0） | 管理员（role=1） |
+| --- | --- | --- |
+| 认证 | 注册 / 登录 / 注销 | 同左 |
+| 活动 | 浏览列表 / 搜索 / 分类筛选 / 查看详情 | 发布 / 编辑 / 上下架 / 删除 |
+| 报名 | 报名 / 取消报名 / 我的报名 | 审核报名 / 导出名单 Excel |
+| 分类 / 地点 | 查看 | 增删改 |
+| 签到 | 输码签到 / 我的签到 | 刷新签到码 / 查看记录 / 导出 Excel |
+| 文件 | 上传头像 | 上传海报 / 上传附件 / 下载 |
+
+## 六、数据库
 
 1. 使用 MySQL 8.0 创建数据库并导入初始化脚本：
 
@@ -54,7 +65,7 @@ mysql -u root -p < database/database.sql
 
 2. 脚本包含：建库语句、数据表（含外键）、测试数据、管理员账号（role=1）与普通账号（role=0），密码均以 BCrypt 加密存储。
 
-## 六、敏感信息管理
+## 七、敏感信息管理
 
 数据库连接、JWT 密钥等敏感信息**不提交到仓库**：
 
@@ -68,13 +79,13 @@ spring:
     password: ${DB_PASSWORD}
 ```
 
-## 七、成员信息
+## 八、成员信息
 
 | 学号 | 姓名 | 角色 |
 | --- | --- | --- |
 | （待填） | （待填） | 组长 / 开发者 |
 
-## 八、目录结构
+## 九、目录结构
 
 ```
 javaee-activity-system/
@@ -82,16 +93,20 @@ javaee-activity-system/
 │   └── src/main/java/com/pxxy/activity/
 │       ├── ActivityApplication.java
 │       ├── controller/ service/ mapper/ entity/ dto/ vo/
-│       ├── interceptor/ config/ exception/ util/
+│       ├── interceptor/ config/ exception/ util/ excel/
 │       └── resources/ application.yml / mapper/*.xml
 ├── frontend/                # Vue3 前端
+│   └── src/
+│       ├── api/             # 接口封装
+│       ├── router/ store/ utils/
+│       └── views/           # 页面（含 admin/ 管理端）
 ├── database/                # 数据库脚本
 │   └── database.sql
 ├── .gitignore
 └── README.md
 ```
 
-## 九、提交规范
+## 十、提交规范
 
 本项目采用约定式提交（Conventional Commits）：
 

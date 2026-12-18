@@ -1,0 +1,122 @@
+<template>
+  <el-container class="layout">
+    <el-aside width="220px" class="aside">
+      <div class="logo">校园活动系统</div>
+      <el-menu :default-active="activeMenu" router background-color="#304156" text-color="#bfcbd9" active-text-color="#409EFF">
+        <el-menu-item index="/activity">
+          <span>活动列表</span>
+        </el-menu-item>
+        <el-menu-item index="/my-signup">
+          <span>我的报名</span>
+        </el-menu-item>
+        <el-menu-item index="/my-checkin">
+          <span>我的签到</span>
+        </el-menu-item>
+
+        <template v-if="userStore.isAdmin">
+          <el-menu-item-group title="管理后台">
+            <el-menu-item index="/admin/activity">活动管理</el-menu-item>
+            <el-menu-item index="/admin/category">分类管理</el-menu-item>
+            <el-menu-item index="/admin/location">地点管理</el-menu-item>
+            <el-menu-item index="/admin/signup">报名管理</el-menu-item>
+            <el-menu-item index="/admin/checkin">签到管理</el-menu-item>
+          </el-menu-item-group>
+        </template>
+      </el-menu>
+    </el-aside>
+
+    <el-container>
+      <el-header class="header">
+        <div class="header-title">{{ currentTitle }}</div>
+        <div class="header-user">
+          <el-dropdown @command="handleCommand">
+            <span class="user-name">
+              {{ userStore.userInfo?.nickname || userStore.userInfo?.username || '用户' }}
+              <el-tag size="small" :type="userStore.isAdmin ? 'danger' : 'info'">
+                {{ userStore.isAdmin ? '管理员' : '学生' }}
+              </el-tag>
+              <el-icon><ArrowDown /></el-icon>
+            </span>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="logout">退出登录</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </div>
+      </el-header>
+      <el-main class="main">
+        <router-view />
+      </el-main>
+    </el-container>
+  </el-container>
+</template>
+
+<script setup>
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ArrowDown } from '@element-plus/icons-vue'
+import { useUserStore } from '../store/user'
+import { logout } from '../api/user'
+
+const route = useRoute()
+const router = useRouter()
+const userStore = useUserStore()
+
+const activeMenu = computed(() => route.path)
+const currentTitle = computed(() => route.meta.title || '')
+
+const handleCommand = async (command) => {
+  if (command === 'logout') {
+    try {
+      await logout()
+    } catch (e) {
+      // 忽略
+    }
+    userStore.logout()
+    router.push('/login')
+  }
+}
+</script>
+
+<style scoped>
+.layout {
+  height: 100%;
+}
+.aside {
+  background-color: #304156;
+}
+.logo {
+  height: 60px;
+  line-height: 60px;
+  text-align: center;
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+}
+.aside :deep(.el-menu) {
+  border-right: none;
+}
+.header {
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+}
+.header-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+}
+.user-name {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #303133;
+}
+.main {
+  background: #f5f7fa;
+}
+</style>
