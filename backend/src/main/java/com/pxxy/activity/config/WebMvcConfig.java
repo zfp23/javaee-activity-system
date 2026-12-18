@@ -34,25 +34,24 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
+        // 需要放行 JWT 认证的路径：登录/注册、健康检查、文档、静态资源（图片等）
+        String[] excludePatterns = {
+                "/api/user/login",
+                "/api/user/register",
+                "/api/health",
+                "/v3/api-docs/**",
+                "/swagger-ui/**",
+                "/swagger-ui.html",
+                // 静态资源：上传的图片/附件通过 <img> 直接访问，无法携带 token，必须放行
+                "/upload/**",
+                "/favicon.ico",
+                "/error"
+        };
         registry.addInterceptor(jwtInterceptor)
                 .addPathPatterns("/**")
-                .excludePathPatterns(
-                        "/api/user/login",
-                        "/api/user/register",
-                        "/api/health",
-                        "/v3/api-docs/**",
-                        "/swagger-ui/**",
-                        "/swagger-ui.html"
-                );
+                .excludePathPatterns(excludePatterns);
         registry.addInterceptor(roleInterceptor)
                 .addPathPatterns("/**")
-                .excludePathPatterns(
-                        "/api/user/login",
-                        "/api/user/register",
-                        "/api/health",
-                        "/v3/api-docs/**",
-                        "/swagger-ui/**",
-                        "/swagger-ui.html"
-                );
+                .excludePathPatterns(excludePatterns);
     }
 }
