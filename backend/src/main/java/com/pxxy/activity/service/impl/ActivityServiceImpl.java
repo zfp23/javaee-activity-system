@@ -12,6 +12,7 @@ import com.pxxy.activity.mapper.ActivityMapper;
 import com.pxxy.activity.service.ActivityService;
 import com.pxxy.activity.util.UserContext;
 import com.pxxy.activity.vo.ActivityVO;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +24,7 @@ import java.util.List;
  *
  * @author pxxy
  */
+@Slf4j
 @Service
 public class ActivityServiceImpl implements ActivityService {
 
@@ -64,6 +66,7 @@ public class ActivityServiceImpl implements ActivityService {
         activity.setSignupCode(generateSignupCode());
         activity.setCreateUser(UserContext.getUserId());
         activityMapper.insert(activity);
+        log.info("新增活动成功：id={}, title={}, operator={}", activity.getId(), activity.getTitle(), UserContext.getUserId());
     }
 
     @Override
@@ -90,6 +93,7 @@ public class ActivityServiceImpl implements ActivityService {
         activity.setStatus(dto.getStatus());
         activity.setDescription(dto.getDescription());
         activityMapper.update(activity);
+        log.info("更新活动成功：id={}", activity.getId());
     }
 
     @Override
@@ -98,6 +102,7 @@ public class ActivityServiceImpl implements ActivityService {
             throw new BusinessException(ResultCode.ACTIVITY_NOT_FOUND);
         }
         activityMapper.deleteById(id);
+        log.info("删除活动成功：id={}", id);
     }
 
     @Override

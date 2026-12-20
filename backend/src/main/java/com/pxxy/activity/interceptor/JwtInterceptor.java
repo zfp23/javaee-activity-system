@@ -5,6 +5,7 @@ import com.pxxy.activity.common.Result;
 import com.pxxy.activity.common.ResultCode;
 import com.pxxy.activity.util.JwtUtil;
 import com.pxxy.activity.util.LoginUser;
+import com.pxxy.activity.util.TokenBlacklist;
 import com.pxxy.activity.util.UserContext;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
@@ -16,7 +17,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
 /**
  * JWT 认证拦截器
  * <p>
- * 校验请求头中的 Token，解析后写入 UserContext
+ * 校验请求头中的 Token（含注销黑名单校验），解析后写入 UserContext
  *
  * @author pxxy
  */
@@ -28,6 +29,9 @@ public class JwtInterceptor implements HandlerInterceptor {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private TokenBlacklist tokenBlacklist;
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
@@ -44,6 +48,11 @@ public class JwtInterceptor implements HandlerInterceptor {
         // 兼容 "Bearer xxx" 格式
         if (token.startsWith("Bearer ")) {
             token = token.substring(7);
+        }
+
+        // 已注销的 Token 在有效期内也不允许再次访问
+        if (tokenBlacklist.contains(token)) {
+            return reject(response, ResultCode.UNAUTHORIZED);
         }
 
         try {

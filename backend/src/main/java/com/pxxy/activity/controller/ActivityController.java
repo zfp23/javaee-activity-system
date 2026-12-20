@@ -40,11 +40,15 @@ public class ActivityController {
             @RequestParam(defaultValue = "10") int pageSize,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Long categoryId,
-            @RequestParam(required = false) Integer status) {
+            @RequestParam(required = false) Integer status,
+            @RequestParam(required = false) String orderBy,
+            @RequestParam(required = false) String orderDir) {
         ActivityQueryDTO query = new ActivityQueryDTO();
         query.setKeyword(keyword);
         query.setCategoryId(categoryId);
         query.setStatus(status);
+        query.setOrderBy(orderBy);
+        query.setOrderDir(orderDir);
         return Result.success(activityService.list(pageNum, pageSize, query));
     }
 

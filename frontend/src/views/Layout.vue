@@ -37,6 +37,16 @@
         <div class="header-user">
           <el-dropdown @command="handleCommand">
             <span class="user-name">
+              <el-upload
+                class="avatar-upload"
+                :show-file-list="false"
+                :before-upload="handleAvatarUpload"
+                accept="image/*"
+              >
+                <el-avatar :size="30" :src="userStore.userInfo?.avatar || ''">
+                  {{ (userStore.userInfo?.nickname || userStore.userInfo?.username || '用').slice(0, 1) }}
+                </el-avatar>
+              </el-upload>
               {{ userStore.userInfo?.nickname || userStore.userInfo?.username || '用户' }}
               <el-tag size="small" :type="userStore.isAdmin ? 'danger' : 'info'">
                 {{ userStore.isAdmin ? '管理员' : '学生' }}
@@ -62,8 +72,10 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowDown } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
 import { useUserStore } from '../store/user'
 import { logout } from '../api/user'
+import { uploadAvatar } from '../api/checkin'
 
 const route = useRoute()
 const router = useRouter()
@@ -71,6 +83,18 @@ const userStore = useUserStore()
 
 const activeMenu = computed(() => route.path)
 const currentTitle = computed(() => route.meta.title || '')
+
+// 头像上传：点击右上角头像选择图片，成功后立即回显并更新本地用户信息
+const handleAvatarUpload = async (file) => {
+  try {
+    const res = await uploadAvatar(file)
+    userStore.setUserInfo({ ...userStore.userInfo, avatar: res.data.url })
+    ElMessage.success('头像上传成功')
+  } catch (e) {
+    // 错误提示由请求拦截器统一处理
+  }
+  return false
+}
 
 const handleCommand = async (command) => {
   if (command === 'logout') {
@@ -152,6 +176,15 @@ const handleCommand = async (command) => {
   align-items: center;
   gap: 6px;
   color: #303133;
+}
+.avatar-upload {
+  display: inline-flex;
+  align-items: center;
+}
+.avatar-upload :deep(.el-avatar) {
+  cursor: pointer;
+  background: #b91c1c;
+  color: #fff;
 }
 .main {
   background: #f5f7fa;

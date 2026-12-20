@@ -5,9 +5,14 @@ import com.pxxy.activity.common.Result;
 import com.pxxy.activity.dto.LoginDTO;
 import com.pxxy.activity.dto.RegisterDTO;
 import com.pxxy.activity.service.UserService;
+import com.pxxy.activity.util.JwtUtil;
+import com.pxxy.activity.util.TokenBlacklist;
 import com.pxxy.activity.vo.LoginVO;
 import com.pxxy.activity.vo.UserVO;
+import io.jsonwebtoken.Claims;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,12 +25,19 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * @author pxxy
  */
+@Slf4j
 @RestController
 @RequestMapping("/api/user")
 public class UserController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    @Autowired
+    private TokenBlacklist tokenBlacklist;
 
     /**
      * 用户注册
@@ -45,10 +57,26 @@ public class UserController {
     }
 
     /**
-     * 注销（前端删除本地 token 即可，后端无状态，这里仅返回成功）
+     * 注销登录：将当前 Token 加入黑名单，注销后旧 Token 再次请求将返回 401
      */
     @PostMapping("/logout")
-    public Result<Void> logout() {
+    public Result<Void> logout(HttpServletRequest request) {
+        String token = request.getHeader(jwtUtil.getHeader());
+        if (token != null && token.startsWith("Bearer ")) {
+            token = token.substring(7);
+        }
+        if (token != null && !token.isEmpty()) {
+            try {
+                Claims claims = jwtUtil.parseToken(token);
+                long expireAt = claims.getExpiration() != null
+                        ? claims.getExpiration().getTime()
+                        : System.currentTimeMillis();
+                tokenBlacklist.add(token, expireAt);
+                log.info("用户注销成功：userId={}, username={}", claims.getSubject(), claims.get("username"));
+            } catch (Exception e) {
+                log.warn("注销时解析 Token 失败：{}", e.getMessage());
+            }
+        }
         return Result.success();
     }
 
