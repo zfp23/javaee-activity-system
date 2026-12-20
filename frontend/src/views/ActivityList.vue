@@ -61,7 +61,7 @@
         v-model:current-page="query.pageNum"
         v-model:page-size="query.pageSize"
         :total="total"
-        :page-sizes="[8, 12, 16, 20]"
+        :page-sizes="[12, 16, 20]"
         layout="total, sizes, prev, pager, next"
         @current-change="fetchList"
         @size-change="fetchList"
@@ -82,7 +82,7 @@ const loading = ref(false)
 const list = ref([])
 const categories = ref([])
 const total = ref(0)
-const query = reactive({ pageNum: 1, pageSize: 8, keyword: '', categoryId: null })
+const query = reactive({ pageNum: 1, pageSize: 12, keyword: '', categoryId: null })
 
 const fetchList = async () => {
   loading.value = true
