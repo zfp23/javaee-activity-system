@@ -7,6 +7,7 @@
 - **后端**：SpringBoot 路线（SpringBoot 3.3.5 + MyBatis 3.0.3 + MySQL 8.0 + Maven Wrapper）
 - **前端**：Vue.js 路线（Vue 3.5 + Vite 5 + Element Plus 2.8 + Axios + Pinia + Vue Router）
 - **认证方式**：Token 认证（JWT，jjwt 0.12.6，无状态认证）
+- **缓存**：Redis（热点数据缓存，本地未启动时自动降级，不阻塞业务）
 - **架构**：前后端分离，后端只返回 RESTful JSON 响应，不渲染 JSP/HTML 视图
 
 ## 运行方式
@@ -72,6 +73,22 @@
    - 后端健康检查：`curl http://localhost:8080/api/health`（返回 `"status":"UP"`）
    - 接口文档：浏览器打开 http://localhost:8080/swagger-ui.html
    - 前端页面：浏览器打开 http://localhost:5173 （演示账号见下方「数据库说明」）
+
+### 一键 Docker 部署（可选）
+
+项目提供 `Dockerfile` 与 `docker-compose.yml`，可一键启动 MySQL + Redis + 后端 + 前端四个服务：
+
+```bash
+docker-compose up -d --build
+```
+
+启动后：
+
+- 前端：http://localhost:5173 （Nginx 托管 + 反向代理）
+- 后端：http://localhost:8080
+- Swagger：http://localhost:8080/swagger-ui.html
+
+> 数据库初始化脚本会在 MySQL 首次启动时自动导入；上传文件持久化到命名卷 `upload-data`；数据库密码等敏感信息通过环境变量注入，未硬编码。
 
 ## 功能清单
 

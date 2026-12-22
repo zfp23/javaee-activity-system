@@ -10,6 +10,13 @@ spring:
   jackson:
     date-format: yyyy-MM-dd HH:mm:ss
     time-zone: GMT+8
+  # Redis 缓存（选做加分项：热点数据缓存；本地未启动 Redis 时业务自动降级）
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 3000ms
 
 # 文件上传配置
 file:

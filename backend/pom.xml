@@ -83,6 +83,12 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Redis 缓存（热点数据 / Token 黑名单，选做加分项） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+
         <!-- Excel 导出 -->
         <dependency>
             <groupId>com.alibaba</groupId>

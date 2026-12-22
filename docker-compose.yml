@@ -1,0 +1,89 @@
+# =============================================================
+# 校园讲座/活动报名系统 - 一键部署编排
+# 启动：docker-compose up -d --build
+# 访问：前端 http://localhost:5173  ·  后端 http://localhost:8080
+#       Swagger http://localhost:8080/swagger-ui.html
+# =============================================================
+
+services:
+  # ---------- MySQL 数据库 ----------
+  mysql:
+    image: mysql:8.0
+    container_name: campus-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: campus_activity
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+      - --default-authentication-plugin=mysql_native_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # 首次启动自动导入建库脚本（含建表、外键、测试数据、加密账号）
+      - ./database/database.sql:/docker-entrypoint-initdb.d/database.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot123456"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ---------- Redis 缓存（热点数据 / Token 黑名单） ----------
+  redis:
+    image: redis:7-alpine
+    container_name: campus-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: ["redis-server", "--appendonly", "yes"]
+
+  # ---------- 后端（SpringBoot） ----------
+  backend:
+    build:
+      context: ./backend
+    container_name: campus-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      # 数据库连接（覆盖 application-local.yml 的默认值）
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/campus_activity?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root123456
+      # Redis
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      # JWT
+      JWT_SECRET: pxxy-campus-activity-system-jwt-secret-key-please-change-in-production
+      JWT_EXPIRE: 86400000
+      # 上传目录（容器内，挂载到命名卷持久化）
+      FILE_UPLOAD_DIR: /app/upload
+      TZ: Asia/Shanghai
+    ports:
+      - "8080:8080"
+    volumes:
+      - upload-data:/app/upload
+
+  # ---------- 前端（Vue3 + Nginx） ----------
+  frontend:
+    build:
+      context: ./frontend
+    container_name: campus-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+volumes:
+  mysql-data:
+  redis-data:
+  upload-data:
